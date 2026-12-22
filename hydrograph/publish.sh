@@ -6,7 +6,7 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 OLD=$(git rev-parse HEAD)
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add saco_conway_hydrograph.png
+git add saco_conway_hydrograph.jpg
 if git diff --cached --quiet; then echo "No change."; exit 0; fi
 if [ "$(git log -1 --format=%s)" = "$MSG" ]; then
   git commit -q --amend --reset-author -m "$MSG"
