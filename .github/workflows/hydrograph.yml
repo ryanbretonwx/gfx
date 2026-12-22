@@ -26,13 +26,13 @@ jobs:
         if: steps.key.outputs.ok
         with:
           fetch-depth: 2
-      - name: Draw the graphic
+      - name: Draw the graphics
         if: steps.key.outputs.ok
         run: |
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:GFX_KEY -in hydrograph/saco_conway.enc -out "$RUNNER_TEMP/page.html"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:GFX_KEY -in hydrograph/rivers.enc -out "$RUNNER_TEMP/page.html"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q playwright
-          "$RUNNER_TEMP/venv/bin/python" hydrograph/render.py "$RUNNER_TEMP/page.html" saco_conway_hydrograph.jpg
+          "$RUNNER_TEMP/venv/bin/python" hydrograph/render.py "$RUNNER_TEMP/page.html" .
       - name: Save to the repo
-        if: steps.key.outputs.ok
+        if: ${{ !cancelled() && steps.key.outputs.ok }}   # saves the rivers that worked even if one failed
         run: bash hydrograph/publish.sh
