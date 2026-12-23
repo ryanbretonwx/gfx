@@ -1,16 +1,16 @@
-"""Draw every river graphic from live NOAA data and save each one as <file>_hydrograph.jpg.
-Usage: render.py page.html output_folder
-A river whose data isn't available keeps its previous image, and the run ends with an error."""
+"""Draw every graphic on a page from live NOAA data and save each one as <file>_<ending>.jpg.
+Usage: render.py page.html output_folder [ending]     (ending is "hydrograph" unless given)
+A gauge whose data isn't available keeps its previous image, and the run ends with an error."""
 import base64, os, pathlib, sys
 from playwright.sync_api import sync_playwright
 
-def render_all(page_file, folder, channel="chrome", setup=None, wait=15000):
+def render_all(page_file, folder, ending="hydrograph", channel="chrome", setup=None, wait=15000):
     uri, failed = pathlib.Path(page_file).resolve().as_uri(), []
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=channel)
         page = browser.new_page()
         page.goto(uri)
-        rivers = page.evaluate("RIVERS")
+        rivers = page.evaluate("typeof GAUGES === 'object' ? GAUGES : RIVERS")
         page.close()
         for gauge, info in rivers.items():
             page = browser.new_page(viewport={"width": 1920, "height": 1080})
@@ -31,7 +31,7 @@ def render_all(page_file, folder, channel="chrome", setup=None, wait=15000):
                     raise RuntimeError("NOAA data unavailable")
                 data = page.evaluate("document.getElementById('c').toDataURL('image/jpeg', 1)")
                 print(gauge, page.evaluate("JSON.stringify({now:D.obs[D.obs.length-1][1],at:new Date(D.obs[D.obs.length-1][0]).toISOString(),forecastMax:Math.max(...D.fc.map(p=>p[1])),stages:D.cats,record:D.record})"))
-                out = pathlib.Path(folder) / f"{info['file']}_hydrograph.jpg"
+                out = pathlib.Path(folder) / f"{info['file']}_{ending}.jpg"
                 tmp = out.with_suffix(".tmp")
                 tmp.write_bytes(base64.b64decode(data.split(",")[1]))
                 os.replace(tmp, out)
@@ -43,4 +43,4 @@ def render_all(page_file, folder, channel="chrome", setup=None, wait=15000):
     return failed
 
 if __name__ == "__main__":
-    sys.exit(1 if render_all(sys.argv[1], sys.argv[2]) else 0)
+    sys.exit(1 if render_all(*sys.argv[1:4]) else 0)

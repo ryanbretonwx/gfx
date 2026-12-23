@@ -1,6 +1,6 @@
 # gfx
 
-River hydrographs, redrawn about once an hour from NOAA and USGS data and overwritten in place.
+River and tide level graphics, redrawn about once an hour from NOAA and USGS data and overwritten in place.
 
 | River | Image |
 |---|---|
@@ -10,6 +10,11 @@ River hydrographs, redrawn about once an hour from NOAA and USGS data and overwr
 | Kennebec River at North Sidney | [kennebec_north_sidney_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/kennebec_north_sidney_hydrograph.jpg) |
 | Androscoggin River at Rumford | [androscoggin_rumford_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/androscoggin_rumford_hydrograph.jpg) |
 
+| Tide gauge | Image |
+|---|---|
+| Portland Harbor | [portland_tide_level.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/portland_tide_level.jpg) |
+
 - To run it now: **Actions > Hourly hydrograph > Run workflow**.
-- If a river's data isn't available, its last good image stays.
+- If a gauge's data isn't available, its last good image stays.
 - `hydrograph/rivers.enc` is the encrypted design. It needs the `GFX_KEY` repository secret.
+- `hydrograph/tides.html` is the tide design. It borrows the fonts and background from `rivers.enc` when it runs. To add a coastal gauge, add a line to `GAUGES`.

@@ -33,6 +33,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q playwright
           "$RUNNER_TEMP/venv/bin/python" hydrograph/render.py "$RUNNER_TEMP/page.html" .
+      - name: Draw the tide graphics
+        if: ${{ !cancelled() && steps.key.outputs.ok }}   # runs even if a river failed
+        run: |
+          "$RUNNER_TEMP/venv/bin/pip" install -q fonttools brotli
+          "$RUNNER_TEMP/venv/bin/python" hydrograph/assemble_tides.py hydrograph/tides.html "$RUNNER_TEMP/page.html" "$RUNNER_TEMP/tides.html"
+          "$RUNNER_TEMP/venv/bin/python" hydrograph/render.py "$RUNNER_TEMP/tides.html" . tide_level
       - name: Save to the repo
-        if: ${{ !cancelled() && steps.key.outputs.ok }}   # saves the rivers that worked even if one failed
+        if: ${{ !cancelled() && steps.key.outputs.ok }}   # saves the graphics that worked even if one failed
         run: bash hydrograph/publish.sh

@@ -6,9 +6,10 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 KEEP=$(mktemp -d)
-cp ./*_hydrograph.jpg "$KEEP"/
+shopt -s nullglob   # a kind of graphic with no images yet is skipped
+cp ./*_hydrograph.jpg ./*_tide_level.jpg "$KEEP"/
 for try in 1 2 3; do
-  git add -- *_hydrograph.jpg
+  git add -- *_hydrograph.jpg *_tide_level.jpg
   if git diff --cached --quiet; then echo "No change."; exit 0; fi
   OLD=$(git rev-parse HEAD)
   if [ "$(git log -1 --format=%s)" = "$MSG" ]; then
@@ -21,6 +22,6 @@ for try in 1 2 3; do
   echo "Someone else pushed first. Trying again on top of their change."
   git fetch --depth=2 origin "$BRANCH"
   git reset -q --hard FETCH_HEAD
-  cp "$KEEP"/*_hydrograph.jpg .
+  cp "$KEEP"/*.jpg .
 done
 exit 1
