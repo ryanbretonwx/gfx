@@ -1,6 +1,6 @@
 # gfx
 
-River and tide level graphics, redrawn about once an hour from NOAA and USGS data and overwritten in place.
+River and tide level graphics, redrawn about every 20 minutes from NOAA and USGS data and overwritten in place.
 
 | River | Image |
 |---|---|

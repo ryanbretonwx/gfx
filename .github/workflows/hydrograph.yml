@@ -1,7 +1,7 @@
 name: Hourly hydrograph
 on:
   schedule:
-    - cron: "17 * * * *"   # hourly, after new gauge readings post
+    - cron: "7,27,47 * * * *"   # every 20 minutes, so new forecasts show up quickly
   workflow_dispatch:        # adds a "Run workflow" button
 permissions:
   contents: write
