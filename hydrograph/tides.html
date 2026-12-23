@@ -25,6 +25,7 @@ const REFRESH_MIN = 5, HOURS_BACK = 24, HOURS_AHEAD = 72;
 const PLATE = "__PLATE__", SAVED = "__SAVED__";
 const NAVY="#022E67", BLUE="#59C8FF", PALE="#99DDFF", WHITE="#FFFFFF", TZ="America/New_York", H=3600e3;
 const CATS=[["minor","MINOR","#F79A2B",NAVY],["moderate","MODERATE","#DE3A3A",WHITE],["major","MAJOR","#A63FD1",WHITE]];
+const BANDS=[["action","ACTION","#FFD633"],...CATS];
 const $=id=>document.getElementById(id), g=$("c").getContext("2d");
 let GAUGE, D=null, live=false, busy=false, plate, again=false;
 
@@ -75,17 +76,20 @@ function draw(){
 
   // Chart
   g.fillStyle=NAVY; g.fillRect(88,178,1272,632);
-  const L=168,R=1332,T=300,B=716, vals=[...obs,...fc].map(p=>p[1]);
-  const top=Math.max(5*Math.ceil((Math.max(D.record||0,...vals,(D.cats.major||0)+.5)+.01)/5),Math.ceil(Math.max(...vals)+3.2)), bot=Math.min(-2,Math.floor(Math.min(...vals)-.5));
-  const X=t=>L+(t-t0)/(t1-t0)*(R-L), Y=v=>B-(v-bot)/(top-bot)*(B-T);
+  // Scale is relative to flood level: every category gets an equal band, whatever its size in feet
+  const L=300,R=1332,T=250,B=716, vals=[...obs,...fc].map(p=>p[1]), bands=BANDS.filter(c=>D.cats[c[0]]!=null);
+  const low=Math.min(0,...vals)-1.5, high=Math.max((D.cats.major||0)+.5,D.record||0,...vals)+.5, X=t=>L+(t-t0)/(t1-t0)*(R-L);
+  const bh=(B-T)/(bands.length+1.5), kv=[low,...bands.map(c=>D.cats[c[0]]),high], ky=kv.map((v,i)=>i===0?B:i===kv.length-1?T:B-bh*(i+.5));
+  // Smooth between the band edges so the line has no kinks where it crosses one
+  const kd=kv.slice(1).map((v,i)=>(ky[i+1]-ky[i])/(v-kv[i])), km=kv.map((v,i)=>i===0?kd[0]:i===kv.length-1?kd[i-1]:2*kd[i-1]*kd[i]/(kd[i-1]+kd[i]));
+  const Y=v=>{let i=0;while(i<kd.length-1&&v>kv[i+1])i++;const h=kv[i+1]-kv[i],u=(v-kv[i])/h;return ky[i]*(1+2*u)*(1-u)**2+km[i]*h*u*(1-u)**2+ky[i+1]*u*u*(3-2*u)+km[i+1]*h*u*u*(u-1)};
   // Key
   let x=L; for(const [s,c] of [["OBSERVED",WHITE],["FORECAST",BLUE]]){g.lineCap="round";g.beginPath();g.moveTo(x,214);g.lineTo(x+60,214);g.lineWidth=9;g.strokeStyle=c;g.stroke();x+=76+text(s,x+76,225,32,700,WHITE,"left")+56}
-  const chips=CATS.filter(c=>D.cats[c[0]]!=null).map((c,i)=>[c,`${c[1]}${i?"":" FLOODING"} ${D.cats[c[0]]}'`]);
-  x=L; const W=(R-L-8*(chips.length-1)), ws=chips.map(c=>{g.font="800 31px PN";return g.measureText(c[1]).width+30}), sum=ws.reduce((a,b)=>a+b,0);
-  chips.forEach(([c,s],i)=>{const w=ws[i]+(W-sum)/chips.length;g.fillStyle=c[2];g.fillRect(x,244,w,44);text(s,x+w/2,277,31,800,c[3]);x+=w+8});
-  // Flood bands
-  chips.forEach(([c],i)=>{const a=D.cats[c[0]],b=i<chips.length-1?D.cats[chips[i+1][0][0]]:top;g.fillStyle=c[2];g.fillRect(L,Y(b),R-L,Y(a)-Y(b));if(i)line(L,Y(a),R,Y(a),3,NAVY)});
-  for(let v=5*Math.ceil(bot/5);v<=top;v+=5){line(L,Y(v),R,Y(v),2,`rgba(255,255,255,${v?.2:.45})`);text(`${v}'`.replace("-","–"),L-14,Y(v)+10,30,700,PALE,"right")}
+  // Bands and their names
+  bands.forEach((c,i)=>{const y0=ky[i+1],y1=ky[i+2],m=(y0+y1)/2;g.fillStyle=c[2];g.fillRect(L,y1,R-L,y0-y1);
+    text(c[1],L-18,m,32,800,WHITE,"right");text(`${D.cats[c[0]]} FT`,L-18,m+32,30,700,PALE,"right");line(108,y0,R,y0,3,i?NAVY:WHITE)});
+  bands.slice(1).forEach((c,i)=>line(108,ky[i+2],L,ky[i+2],2,"rgba(255,255,255,.3)"));
+  text("NORMAL",L-18,(B+ky[1])/2+11,32,800,WHITE,"right");
   // Days
   const days=[];for(let t=Math.ceil(t0/H)*H,k=dayKey(t0),s=t0;;t+=H){const e=t>=t1;if(e||dayKey(t)!==k){days.push([s,Math.min(t,t1)]);if(e)break;s=t;k=dayKey(t);line(X(t),T,X(t),B,2,"rgba(255,255,255,.25)")}}
   for(const [a,b] of days){if(X(b)-X(a)<100)continue;const m=(a+b)/2,c=(X(a)+X(b))/2;text(fmt(m,{weekday:"short"}).toUpperCase(),c,757,34,800,WHITE);text(fmt(m,{month:"short",day:"numeric"}).toUpperCase(),c,792,30,600,PALE)}
@@ -97,11 +101,12 @@ function draw(){
   const hi=highs([...D.obs.filter(p=>p[0]>now-5*H&&p[0]<now),...all]).filter(h=>h[1]>now);
   const max=fc.length?Math.max(...fc.map(p=>p[1])):null, i0=fc.findIndex(p=>p[1]===max); let i1=i0;
   while(fc[i1+1]&&fc[i1+1][1]===max)i1++;
-  text("NOW",X(now),last[1]<2.5?Y(8):B-14,32,800,WHITE,"center",0,10);
+  text("NOW",X(now),last[1]<2.5?ky[1]-18:B-14,32,800,WHITE,"center",0,10);
   dot(X(now),Y(last[1]),12,WHITE);
   for(const [a,b,v] of hi){
     const big=v===max&&a===fc[i0][0], px=X((a+b)/2), s=`${ft(v)}'`, sz=big?52:38;
     dot(px,Y(v),big?14:9,BLUE); g.font=`800 ${sz}px PN`; const w=g.measureText(s).width/2;
+    if(Y(v)-(big?24:20)-sz*.75<T-6){text(s,px+22,Y(v)+sz*.36,sz,800,WHITE,"left",0,12);continue}
     text(s,Math.min(Math.max(px,L+w+6),R-w-6),Y(v)-(big?24:20),sz,800,WHITE,"center",0,12);
   }
 
@@ -128,7 +133,7 @@ async function load(){
     const obs=pts(b.observed), last=obs[obs.length-1];
     if(!last)throw Error("NOAA has no readings for this gauge");
     if(Date.now()-last[0]>3*H)throw Error("the gauge has not reported since "+clock(last[0])+" "+day(last[0]));
-    const c=(a.flood||{}).categories||{}, cats={}; for(const [k] of CATS)if(c[k]&&c[k].stage>-90)cats[k]=c[k].stage;
+    const c=(a.flood||{}).categories||{}, cats={}; for(const [k] of BANDS)if(c[k]&&c[k].stage>-90)cats[k]=c[k].stage;
     const cr=(((a.flood||{}).crests||{}).historic||[]).map(q=>q.stage).filter(v=>v>0&&v<90);
     const next={obs:obs.filter(p=>p[0]>last[0]-(HOURS_BACK+6)*H),fc:pts(b.forecast).filter(p=>p[0]>last[0]&&p[0]<=last[0]+HOURS_AHEAD*H),cats,record:cr.length?Math.max(...cr):null,issued:Date.parse((b.forecast||{}).issuedTime)||null};
     if(!next.fc.length)next.issued=null;
