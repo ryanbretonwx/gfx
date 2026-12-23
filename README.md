@@ -8,6 +8,7 @@ River and tide level graphics, redrawn about every 20 minutes from NOAA and USGS
 | Carrabassett River at North Anson | [carrabassett_north_anson_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/carrabassett_north_anson_hydrograph.jpg) |
 | Sandy River at Mercer | [sandy_mercer_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/sandy_mercer_hydrograph.jpg) |
 | Kennebec River at North Sidney | [kennebec_north_sidney_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/kennebec_north_sidney_hydrograph.jpg) |
+| Kennebec River at Hallowell | [kennebec_hallowell_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/kennebec_hallowell_hydrograph.jpg) |
 | Androscoggin River at Rumford | [androscoggin_rumford_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/androscoggin_rumford_hydrograph.jpg) |
 
 | Tide gauge | Image |
