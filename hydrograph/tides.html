@@ -94,13 +94,21 @@ function draw(){
   const days=[];for(let t=Math.ceil(t0/H)*H,k=dayKey(t0),s=t0;;t+=H){const e=t>=t1;if(e||dayKey(t)!==k){days.push([s,Math.min(t,t1)]);if(e)break;s=t;k=dayKey(t);line(X(t),T,X(t),B,2,"rgba(255,255,255,.25)")}}
   for(const [a,b] of days){if(X(b)-X(a)<100)continue;const m=(a+b)/2,c=(X(a)+X(b))/2;text(fmt(m,{weekday:"short"}).toUpperCase(),c,757,34,800,WHITE);text(fmt(m,{month:"short",day:"numeric"}).toUpperCase(),c,792,30,600,PALE)}
   line(L,B,R,B,3,WHITE);
-  // Lines
-  line(X(now),T,X(now),B,3,WHITE,[8,8]);
-  const P=s=>s.map(p=>[X(p[0]),Y(p[1])]);
-  stroke(P(all),BLUE); stroke(P(obs),WHITE);
   const hi=highs([...D.obs.filter(p=>p[0]>now-5*H&&p[0]<now),...all]).filter(h=>h[1]>now);
   const max=fc.length?Math.max(...fc.map(p=>p[1])):null, i0=fc.findIndex(p=>p[1]===max); let i1=i0;
   while(fc[i1+1]&&fc[i1+1][1]===max)i1++;
+  line(X(now),T,X(now),B,3,WHITE,[8,8]);
+  // Record tide: the label moves to the left if a high tide is in its way
+  if(D.record!=null){
+    const y=Y(D.record),at=D.recordAt||"",z=/T00:00/.test(at)?"UTC":TZ;   // midnight UTC means NOAA gave only a date
+    const s=`RECORD ${+D.record.toFixed(2)}'`+(Date.parse(at)?" · "+new Intl.DateTimeFormat("en-US",{timeZone:z,month:"short",day:"numeric",year:"numeric"}).format(Date.parse(at)).toUpperCase():"");
+    g.font="800 30px PN"; const w=g.measureText(s).width, busyRight=hi.some(h=>X(h[1])>R-w-80&&Y(h[2])<y+95);
+    line(L,y,R,y,5,"#FFD633",[18,10]); text(s,busyRight?L+14:R-14,y-11,30,800,"#FFD633",busyRight?"left":"right",0,8);
+  }
+
+  // Lines
+  const P=s=>s.map(p=>[X(p[0]),Y(p[1])]);
+  stroke(P(all),BLUE); stroke(P(obs),WHITE);
   text("NOW",X(now),last[1]<2.5?ky[1]-18:B-14,32,800,WHITE,"center",0,10);
   dot(X(now),Y(last[1]),12,WHITE);
   for(const [a,b,v] of hi){
@@ -134,8 +142,8 @@ async function load(){
     if(!last)throw Error("NOAA has no readings for this gauge");
     if(Date.now()-last[0]>3*H)throw Error("the gauge has not reported since "+clock(last[0])+" "+day(last[0]));
     const c=(a.flood||{}).categories||{}, cats={}; for(const [k] of BANDS)if(c[k]&&c[k].stage>-90)cats[k]=c[k].stage;
-    const cr=(((a.flood||{}).crests||{}).historic||[]).map(q=>q.stage).filter(v=>v>0&&v<90);
-    const next={obs:obs.filter(p=>p[0]>last[0]-(HOURS_BACK+6)*H),fc:pts(b.forecast).filter(p=>p[0]>last[0]&&p[0]<=last[0]+HOURS_AHEAD*H),cats,record:cr.length?Math.max(...cr):null,issued:Date.parse((b.forecast||{}).issuedTime)||null};
+    const cr=(((a.flood||{}).crests||{}).historic||[]).filter(q=>q.stage>0&&q.stage<90).sort((x,y)=>y.stage-x.stage)[0];
+    const next={obs:obs.filter(p=>p[0]>last[0]-(HOURS_BACK+6)*H),fc:pts(b.forecast).filter(p=>p[0]>last[0]&&p[0]<=last[0]+HOURS_AHEAD*H),cats,record:cr?cr.stage:null,recordAt:cr?cr.occurredTime:null,issued:Date.parse((b.forecast||{}).issuedTime)||null};
     if(!next.fc.length)next.issued=null;
     if(id===GAUGE){D=next;draw();live=true;$("msg").textContent=""}
   }catch(e){
