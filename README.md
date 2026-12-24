@@ -16,6 +16,12 @@ River and tide level graphics, redrawn about every 20 minutes from NOAA and USGS
 |---|---|
 | Portland Harbor | [portland_tide_level.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/portland_tide_level.jpg) |
 
+| Power outages (from PowerOutage.us, updated when new numbers come in) | Image |
+|---|---|
+| County map, 16:9 | [maine_power_outages_map.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/maine_power_outages_map.jpg) |
+| Statewide + hardest-hit counties, 16:9 | [maine_power_outages.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/maine_power_outages.jpg) |
+| Social media, 9:16 | [maine_power_outages_mobile.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/maine_power_outages_mobile.jpg) |
+
 - To run it now: **Actions > Hourly hydrograph > Run workflow**.
 - If a gauge's data isn't available, its last good image stays.
 - `hydrograph/rivers.enc` is the encrypted design. It needs the `GFX_KEY` repository secret.
