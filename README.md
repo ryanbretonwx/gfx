@@ -4,6 +4,7 @@ River and tide level graphics, redrawn about every 20 minutes from NOAA and USGS
 
 | River | Image |
 |---|---|
+| **All rivers summary** | [river_summary_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/river_summary_hydrograph.jpg) |
 | Saco River at Conway | [saco_conway_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/saco_conway_hydrograph.jpg) |
 | Carrabassett River at North Anson | [carrabassett_north_anson_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/carrabassett_north_anson_hydrograph.jpg) |
 | Sandy River at Mercer | [sandy_mercer_hydrograph.jpg](https://raw.githubusercontent.com/ryanbretonwx/gfx/main/sandy_mercer_hydrograph.jpg) |
