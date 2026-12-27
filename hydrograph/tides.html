@@ -72,7 +72,7 @@ function draw(){
   const last=D.obs[D.obs.length-1], now=last[0], fc=D.fc, all=[last,...fc];
   const t0=now-HOURS_BACK*H, t1=fc.length?fc[fc.length-1][0]:now+12*H, obs=D.obs.filter(p=>p[0]>=t0);
   g.clearRect(0,0,1920,1080); g.drawImage(plate,0,0,1920,1080);
-  fit(GAUGES[GAUGE].title,1070,87,58,800,NAVY,1460); text("TIDE LEVEL FORECAST",1070,131,40,700,NAVY);
+  fit(GAUGES[GAUGE].title,1070,89,72,800,NAVY,1460); text("TIDE LEVEL FORECAST",1070,136,50,600,NAVY);
 
   // Chart
   g.fillStyle=NAVY; g.fillRect(88,178,1272,632);
